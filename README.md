@@ -6,6 +6,9 @@ This service manages authentication in Toto:
 It is a TypeScript microservice built on the [`totoms`](https://www.npmjs.com/package/totoms) SDK ([source](https://github.com/nicolasances/toto-microservice-sdk/tree/main/node)), following the [Toto NodeJS template](https://github.com/nicolasances/toto-node-template). It runs on GCP Cloud Run and on GKE.
 
 ## Documentation
+ * Features
+    * [Token Exchange](./docs/features/token-exchange.md)
+    * [Token Verification](./docs/features/token-verification.md)
  * [API Endpoints](./docs/interfaces/api-endpoints.md)
  * [Coding conventions](./AGENTS.md)
 
