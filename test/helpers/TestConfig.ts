@@ -15,6 +15,7 @@ export const DEFAULT_TEST_SECRETS: Record<string, string> = {
     "toto-registry-endpoint": "https://fake-registry",
     "client-id-google-toto-money-web": TEST_WEB_CLIENT_ID,
     "client-id-google-toto-money-ios": TEST_IOS_CLIENT_ID,
+    "apikey-issuers": JSON.stringify(["issuer@example.com"]),
 };
 
 /**
