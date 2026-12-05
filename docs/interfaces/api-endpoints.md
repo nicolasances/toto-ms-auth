@@ -3,13 +3,15 @@
 - [Tokens](#tokens)
     - [GET /auth/token](#get-authtoken)
     - [POST /auth/verify](#post-authverify)
+- [API Keys](#api-keys)
+    - [POST /auth/apikeys](#post-authapikeys)
 - [Health](#health)
 
 All endpoints are served under the base path `/auth`.
 
 > **Transition:** `GET /token` and `POST /verify` (without base path) are still served, with the same behaviour, until all consumers have moved to `/auth` (see [#2](https://github.com/nicolasances/toto-ms-auth/issues/2), step 10). They will be removed afterwards.
 
-No Toto authorization is required on these endpoints: the token to exchange or verify is passed in the `Authorization` header and handled by the endpoint itself.
+No standard Toto authorization is required on these endpoints: the token to exchange, verify or authenticate with is passed in the `Authorization` header and handled by the endpoint itself.
 
 ## Tokens
 | Method | Endpoint | Description |
@@ -44,11 +46,32 @@ The Toto token is signed with the `jwt-signing-key` secret (HS256) and contains 
 | ------ | -------- | ----------- |
 | `Authorization` | yes | `Bearer <Toto token>` |
 
-**Response:** `200` with `{ "valid": true, "email", "user", "authProvider", "exp", "iat" }`.
+**Response:** `200` with `{ "valid": true, "email", "user", "authProvider", "exp", "iat" }`. For an **API Key** (`type: "apikey"`) it returns `200` with `{ "valid": false }`: API Keys are verified locally by totoms.
 
 **Known issues** (see [#3](https://github.com/nicolasances/toto-ms-auth/issues/3)): an invalid or expired token, or a missing header, returns `500` with the verification error (e.g. `{ "name": "TokenExpiredError", "message": "jwt expired", ... }`) instead of `{ "valid": false }`.
 
 **Request & Response:** [`src/dlg/VerifyToken.ts`](../../src/dlg/VerifyToken.ts) (`VerifyTokenRequest`, `VerifyTokenResponse`)
+
+## API Keys
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| `POST` | `/auth/apikeys` | Issues a scoped API Key (user or service key) |
+
+### POST /auth/apikeys
+**Used for:** obtaining a scoped API Key for a service-to-service integration or a personal script/agent. See [API Keys](../features/api-keys.md).
+
+**Request:**
+| Header | Required | Description |
+| ------ | -------- | ----------- |
+| `Authorization` | yes | `Bearer <Toto user token>` of a user in the `apikey-issuers` allowlist |
+
+Body: `{ "keyType": "user" | "service", "name": "gale-agent", "scopes": ["expenses:read"], "expiresInDays": 30 }`. `expiresInDays` is optional (default 30, max 90).
+
+**Response:** `200` (the issue specifies `201`, but `totoms` always answers `200` on success) with `{ "apiKey", "id", "keyType", "sub", "scopes", "exp" }`. The key is returned once and never stored.
+
+**Errors:** `400` invalid body; `401` missing, invalid or expired token; `403` caller is an API Key, `toto-service`, or not in the allowlist.
+
+**Request & Response:** [`src/dlg/PostApiKey.ts`](../../src/dlg/PostApiKey.ts) (`PostApiKeyRequest`, `PostApiKeyResponse`)
 
 ## Health
 Provided by `totoms`.
