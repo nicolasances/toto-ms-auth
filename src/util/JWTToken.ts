@@ -20,4 +20,5 @@ export interface TotoTokenPayload {
     authProvider: string;       // The auth provider that issued the token. Always "toto" for tokens issued by this service.
     exp: number;                // Expiration time (seconds since epoch)
     iat: number;                // Issued-at time (seconds since epoch)
+    type?: string;              // "apikey" for API Keys. Absent for Toto user tokens.
 }

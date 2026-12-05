@@ -2,6 +2,7 @@ import assert from "assert";
 import { Request } from "express";
 import { TotoMessageBus } from "totoms";
 import { VerifyToken } from "../../src/dlg/VerifyToken";
+import jwt from "jsonwebtoken";
 import { generateTotoJWTToken } from "../../src/util/GenerateTotoJWTToken";
 import { loadedTestConfig, TEST_SIGNING_KEY } from "../helpers/TestConfig";
 
@@ -59,5 +60,15 @@ describe("VerifyToken", () => {
         const delegate = await newDelegate();
 
         await assert.rejects(() => delegate.processRequest(delegate.parseRequest(requestWithAuth())));
+    });
+
+    it("returns valid=false for an API Key (type apikey), without user claims", async () => {
+
+        const delegate = await newDelegate();
+        const apiKey = jwt.sign({ authProvider: "toto", type: "apikey", keyType: "service", sub: "svc", scopes: ["expenses:read"] }, TEST_SIGNING_KEY, { expiresIn: 60 });
+
+        const response = await delegate.processRequest(delegate.parseRequest(requestWithAuth(`Bearer ${apiKey}`)));
+
+        assert.deepStrictEqual(response, { valid: false });
     });
 });

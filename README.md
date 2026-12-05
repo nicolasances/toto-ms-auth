@@ -2,6 +2,7 @@
 This service manages authentication in Toto:
  * it exchanges a **Google ID token** for a **Toto token** (a JWT signed by Toto, valid for 3 months)
  * it **verifies** Toto tokens
+ * it **issues scoped API Keys** on demand to allowlisted users
 
 It is a TypeScript microservice built on the [`totoms`](https://www.npmjs.com/package/totoms) SDK ([source](https://github.com/nicolasances/toto-microservice-sdk/tree/main/node)), following the [Toto NodeJS template](https://github.com/nicolasances/toto-node-template). It runs on GCP Cloud Run and on GKE.
 
@@ -9,6 +10,7 @@ It is a TypeScript microservice built on the [`totoms`](https://www.npmjs.com/pa
  * Features
     * [Token Exchange](./docs/features/token-exchange.md)
     * [Token Verification](./docs/features/token-verification.md)
+    * [API Keys](./docs/features/api-keys.md)
  * [API Endpoints](./docs/interfaces/api-endpoints.md)
  * [Coding conventions](./AGENTS.md)
 
@@ -38,6 +40,7 @@ The service reads these secrets from GCP Secret Manager at startup. Startup fail
 | `jwt-signing-key` | Key used to sign and verify Toto tokens |
 | `client-id-google-toto-money-web` | Google client ID of the web clients. Default audience for Google ID tokens |
 | `client-id-google-toto-money-ios` | Google client ID of the iOS app (not used anymore) |
+| `apikey-issuers` | JSON array of emails (double quotes) allowed to issue API Keys, e.g. `["alice@example.com"]`. `[]` disables issuing. Invalid content fails startup. Changes need a restart |
 | `mongo-host` | Standard Toto secret, loaded by `totoms` (not used: no database) |
 | `toto-expected-audience` | Standard Toto secret, loaded by `totoms` |
 | `toto-registry-endpoint` | Standard Toto secret, loaded by `totoms` |

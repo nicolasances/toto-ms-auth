@@ -12,6 +12,7 @@ export class VerifyToken extends TotoDelegate<VerifyTokenRequest, VerifyTokenRes
      * Verifies the Toto token and returns its claims.
      *
      * Rules:
+     * - API Keys (type "apikey") are not user tokens: they are verified locally by totoms, so valid=false is returned
      * - an invalid or expired token makes the verification throw, which results in a 500 (legacy behaviour, see bug #3.3)
      *
      * @param {VerifyTokenRequest} req - the parsed request
@@ -29,6 +30,9 @@ export class VerifyToken extends TotoDelegate<VerifyTokenRequest, VerifyTokenRes
 
             return { valid: false };
         }
+
+
+        if (unpackedToken.type === 'apikey') return { valid: false };
 
         return { valid: true, email: unpackedToken.user, user: unpackedToken.user, authProvider: unpackedToken.authProvider, exp: unpackedToken.exp, iat: unpackedToken.iat };
     }
